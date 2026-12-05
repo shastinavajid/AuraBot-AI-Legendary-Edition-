@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraBot AI — Student Workspace</title>
+  <style>
+    :root {
+      --bg-1: #0b1120;
+      --bg-2: #111c3a;
+      --bg-3: #0f2926;
+      --card: rgba(255, 255, 255, 0.96);
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --bot-bubble: #eef2ff;
+      --user-bubble: linear-gradient(135deg, #2563eb, #4f46e5);
+      --crisis-bg: #fef2f2;
+      --crisis-border: #dc2626;
+      --border: #e2e8f0;
+      --sidebar-bg: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      background-size: 240% 240%;
+      animation: skyShift 16s ease infinite;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(65px);
+      opacity: 0.36;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb-1 {
+      width: 320px;
+      height: 320px;
+      background: #34d399;
+      top: -80px;
+      left: -70px;
+      animation: orbDriftA 13s ease-in-out infinite;
+    }
+
+    .orb-2 {
+      width: 290px;
+      height: 290px;
+      background: #60a5fa;
+      bottom: -70px;
+      right: -60px;
+      animation: orbDriftB 15s ease-in-out infinite;
+    }
+
+    .orb-3 {
+      width: 220px;
+      height: 220px;
+      background: #a78bfa;
+      top: 40%;
+      left: 55%;
+      animation: orbDriftA 11s ease-in-out infinite reverse;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .gate-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+      animation: stageEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .gate-body {
+      padding: 24px;
+    }
+
+    .gate-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .gate-brand h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .gate-brand p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .step-pill {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      transition: all 0.25s ease;
+    }
+
+    .step-pill.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: #1e3a8a;
+    }
+
+    .step-pill.done {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #047857;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.9rem;
+      outline: none;
+      background: #ffffff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .gate-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .gate-actions-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .gate-note {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .workspace-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 960px;
+      height: 88vh;
+      min-height: 560px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+      animation: stageEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .energy-bar {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #38bdf8, #8b5cf6, #10b981);
+      background-size: 200% 100%;
+      animation: barFlow 4s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .workspace-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 255px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .new-chat-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #bfdbfe;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .new-chat-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+    }
+
+    .new-chat-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .new-chat-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 2px 4px;
+    }
+
+    .session-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .session-empty-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding: 6px 4px;
+      line-height: 1.45;
+    }
+
+    .session-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .session-item:hover {
+      background: #eef2ff;
+    }
+
+    .session-item.active {
+      background: #e0e7ff;
+      border-color: #c7d2fe;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-user {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .logout-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .logout-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #fafcff 0%, #f1f5f9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar-halo {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #34d399, #38bdf8, #a78bfa, #34d399);
+      animation: haloSpin 6s linear infinite;
+      opacity: 0.85;
+    }
+
+    .avatar {
+      position: relative;
+      z-index: 1;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #1e1b4b, #090d16 88%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 10px rgba(52, 211, 153, 0.35);
+    }
+
+    .aurora-icon {
+      width: 28px;
+      height: 28px;
+      overflow: visible;
+    }
+
+    .aurora-wave-1 {
+      animation: auroraWaveA 4.2s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+
+    .aurora-wave-2 {
+      animation: auroraWaveB 5.2s ease-in-out infinite alternate;
+      transform-origin: center;
+    }
+
+    .aurora-star {
+      animation: starSparkle 2.5s ease-in-out infinite;
+    }
+
+    .status-dot {
+      position: absolute;
+      z-index: 2;
+      bottom: 1px;
+      right: 1px;
+      width: 11px;
+      height: 11px;
+      background: #22c55e;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      animation: statusPulse 2s infinite;
+    }
+
+    .header-text h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #dbeafe, #d1fae5);
+      color: #1e3a8a;
+    }
+
+    .header-text p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .confidence-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .confidence-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #047857;
+    }
+
+    .confidence-track {
+      width: 84px;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      width: 55%;
+      background: linear-gradient(90deg, #10b981, #2563eb);
+      border-radius: 999px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .home-empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px 24px;
+      gap: 14px;
+      animation: stageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .home-empty-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #1e1b4b, #090d16 88%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.22), inset 0 0 14px rgba(52, 211, 153, 0.4);
+    }
+
+    .home-empty-state h2 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0f172a, #2563eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .home-empty-state p {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 420px;
+      line-height: 1.5;
+    }
+
+    .home-start-btn {
+      margin-top: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .home-start-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32);
+    }
+
+    .active-chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .quick-topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .topic-btn {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .topic-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .topic-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      max-width: 84%;
+      padding: 13px 16px;
+      border-radius: 17px;
+      line-height: 1.56;
+      font-size: 0.92rem;
+      white-space: pre-line;
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: var(--bot-bubble);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+      border: 1px solid rgba(99, 102, 241, 0.14);
+      animation: bubbleInLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+      animation: bubbleInRight 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .crisis {
+      align-self: stretch;
+      max-width: 100%;
+      background: var(--crisis-bg);
+      border: 1.5px solid var(--crisis-border);
+      color: #7f1d1d;
+    }
+
+    .research-card {
+      align-self: flex-start;
+      width: 100%;
+      max-width: 90%;
+      background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .research-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1e40af;
+      margin-bottom: 8px;
+    }
+
+    .research-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #93c5fd;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spinFast 0.8s linear infinite;
+    }
+
+    .research-progress-track {
+      height: 5px;
+      width: 100%;
+      background: #dbeafe;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+
+    .research-progress-fill {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, #2563eb, #10b981, #8b5cf6);
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    .research-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.79rem;
+      color: #334155;
+    }
+
+    .research-step {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      opacity: 0.45;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+
+    .research-step.active {
+      opacity: 1;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    .research-step.done {
+      opacity: 0.85;
+      color: #047857;
+    }
+
+    .step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .research-step.active .step-dot {
+      background: #2563eb;
+    }
+
+    .research-step.done .step-dot {
+      background: #10b981;
+    }
+
+    .followup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+      min-height: 40px;
+      align-items: center;
+    }
+
+    .followup-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .followup-chip {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e3a8a;
+      cursor: pointer;
+    }
+
+    .followup-chip:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .followup-chip:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .input-area input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .input-area button {
+      padding: 11px 18px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-area button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    @keyframes skyShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes barFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes orbDriftA {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(28px, 20px) scale(1.08); }
+    }
+
+    @keyframes orbDriftB {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-26px, -22px) scale(1.07); }
+    }
+
+    @keyframes stageEnter {
+      from { opacity: 0; transform: translateY(24px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes haloSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes auroraWaveA {
+      0% { transform: translateX(-1.8px) translateY(0.8px) scaleY(0.94); opacity: 0.85; }
+      100% { transform: translateX(1.8px) translateY(-0.8px) scaleY(1.08); opacity: 1; }
+    }
+
+    @keyframes auroraWaveB {
+      0% { transform: translateX(1.5px) translateY(-0.6px) scaleY(0.95); opacity: 0.75; }
+      100% { transform: translateX(-1.5px) translateY(0.6px) scaleY(1.06); opacity: 1; }
+    }
+
+    @keyframes starSparkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    @keyframes statusPulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    @keyframes bubbleInLeft {
+      from { opacity: 0; transform: translateX(-16px) translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+    }
+
+    @keyframes bubbleInRight {
+      from { opacity: 0; transform: translateX(16px) translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+    }
+
+    @keyframes spinFast {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 740px) {
+      .workspace-body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 14px;
+        gap: 8px;
+      }
+      .session-list {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .session-item { width: auto; flex-shrink: 0; }
+      .confidence-badge { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Page 1 & Page 2 Setup Gate (Username Page -> API Key Page) -->
+  <div id="setup-gate" class="gate-card">
+    <div class="energy-bar"></div>
+    <div class="gate-body">
+      <div class="gate-brand">
+        <div class="avatar-wrap">
+          <div class="avatar-halo"></div>
+          <div class="avatar" aria-label="AuraBot Northern Lights Icon">
+            <svg class="aurora-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="auroraGradGate" x1="2" y1="22" x2="30" y2="6" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#34d399" />
+                  <stop offset="50%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#a78bfa" />
+                </linearGradient>
+              </defs>
+              <circle class="aurora-star" cx="8" cy="7" r="1.1" fill="#e0f2fe" />
+              <path
+                class="aurora-wave-1"
+                d="M4 21C7 14 11 19 15 13C19 7 23 14 28 9"
+                stroke="url(#auroraGradGate)"
+                stroke-width="3.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <span class="status-dot"></span>
+        </div>
+        <div>
+          <h2>AuraBot AI</h2>
+          <p>Start with your username, then configure your API key</p>
+        </div>
+      </div>
+
+      <div class="stepper">
+        <div id="pill-step-1" class="step-pill active">1. Username</div>
+        <div id="pill-step-2" class="step-pill">2. API Key</div>
+      </div>
+
+      <!-- Page 1: Username -->
+      <form id="username-form">
+        <div class="field-group">
+          <label for="username-input">Username</label>
+          <input id="username-input" type="text" placeholder="Enter your username" autocomplete="username" required />
+        </div>
+        <div class="gate-actions">
+          <button type="submit" class="btn-primary">Next: API Key</button>
+        </div>
+        <p class="gate-note">Step 1 of 2: Entering a saved username automatically loads your conversation history in the sidebar.</p>
+      </form>
+
+      <!-- Page 2: API Key -->
+      <form id="apikey-form" class="hidden">
+        <div class="field-group">
+          <label for="gate-apikey-input">Gemini API Key (Optional)</label>
+          <input id="gate-apikey-input" type="password" placeholder="Paste your Gemini API key..." autocomplete="off" />
+        </div>
+        <div class="gate-actions">
+          <button type="button" id="back-to-username-btn" class="btn-secondary">Back</button>
+          <button type="submit" class="btn-primary">Open AuraBot AI</button>
+        </div>
+        <div class="gate-actions-column">
+          <button type="button" id="skip-key-btn" class="btn-secondary">Continue Without API Key (Standalone Mode)</button>
+        </div>
+        <p class="gate-note">Step 2 of 2: Add an API key for live Gemini replies or continue in standalone mode.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Workspace (No Typing Boxes Visible Until + New Conversation Is Clicked) -->
+  <div id="workspace-shell" class="workspace-shell hidden">
+    <div class="energy-bar"></div>
+
+    <div class="workspace-body">
+      <aside class="sidebar" aria-label="Chat Sidebar">
+        <button type="button" id="new-chat-btn" class="new-chat-btn">
+          <span>+</span>
+          <span>New Conversation</span>
+        </button>
+
+        <div class="sidebar-section-title">Conversations</div>
+        <div id="session-list" class="session-list">
+          <div class="session-empty-hint">No active conversation yet. Click <strong>+ New Conversation</strong> to begin.</div>
+        </div>
+
+        <div class="sidebar-footer">
+          <span id="sidebar-user" class="sidebar-user">Student</span>
+          <button type="button" id="logout-btn" class="logout-btn">Sign Out</button>
+        </div>
+      </aside>
+
+      <section class="chat-main">
+        <div class="header">
+          <div class="header-left">
+            <div class="avatar-wrap">
+              <div class="avatar-halo"></div>
+              <div class="avatar" aria-label="AuraBot Northern Lights Icon">
+                <svg class="aurora-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="auroraGrad1" x1="2" y1="22" x2="30" y2="6" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#34d399" />
+                      <stop offset="50%" stop-color="#38bdf8" />
+                      <stop offset="100%" stop-color="#a78bfa" />
+                    </linearGradient>
+                    <linearGradient id="auroraGrad2" x1="4" y1="18" x2="28" y2="8" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#6ee7b7" />
+                      <stop offset="100%" stop-color="#c084fc" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="aurora-star" cx="8" cy="7" r="1.1" fill="#e0f2fe" />
+                  <circle class="aurora-star" cx="23" cy="6" r="0.9" fill="#fae8ff" style="animation-delay: 1.1s;" />
+                  <path
+                    class="aurora-wave-1"
+                    d="M4 21C7 14 11 19 15 13C19 7 23 14 28 9"
+                    stroke="url(#auroraGrad1)"
+                    stroke-width="3.2"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    class="aurora-wave-2"
+                    d="M5 16C9 10 13 15 17 10C21 5 24 10 27 7"
+                    stroke="url(#auroraGrad2)"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    opacity="0.85"
+                  />
+                  <path
+                    d="M4 25L11 19L16 23L22 18L28 25H4Z"
+                    fill="#1e293b"
+                    opacity="0.9"
+                  />
+                </svg>
+              </div>
+              <span class="status-dot" title="Online"></span>
+            </div>
+
+            <div class="header-text">
+              <h1>
+                <span id="personalized-title">Student's AuraBot AI</span>
+                <span id="mode-status-pill" class="mode-pill">Ready</span>
+              </h1>
+              <p id="dashboard-subtitle">Ask any question, explore ideas, or chat through school life. Not a replacement for a real counselor or doctor.</p>
+            </div>
+          </div>
+
+          <div class="confidence-badge" title="Confidence Spark">
+            <span class="confidence-label" id="confidence-label">Confidence: 55%</span>
+            <div class="confidence-track">
+              <div class="confidence-fill" id="confidence-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Empty State (No typing area visible until + New Conversation is clicked) -->
+        <div id="home-empty-state" class="home-empty-state">
+          <div class="home-empty-badge" aria-hidden="true">
+            <svg class="aurora-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="auroraGradEmpty" x1="2" y1="22" x2="30" y2="6" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#34d399" />
+                  <stop offset="50%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#a78bfa" />
+                </linearGradient>
+              </defs>
+              <circle class="aurora-star" cx="9" cy="8" r="1.2" fill="#e0f2fe" />
+              <path
+                class="aurora-wave-1"
+                d="M4 21C7 14 11 19 15 13C19 7 23 14 28 9"
+                stroke="url(#auroraGradEmpty)"
+                stroke-width="3.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <h2>Ready when you are!</h2>
+          <p id="home-greeting-subtext">Hope you are doing good! Click <strong>+ New Conversation</strong> whenever you'd like to start chatting.</p>
+          <button type="button" id="home-start-btn" class="home-start-btn">+ New Conversation</button>
+        </div>
+
+        <!-- Active Conversation Container (Only rendered after + New Conversation is clicked) -->
+        <div id="active-chat-area" class="active-chat-area hidden">
+          <div class="quick-topics">
+            <button class="topic-btn" data-msg="Can you explain how photosynthesis works in simple terms?">Explain a Science Topic</button>
+            <button class="topic-btn" data-msg="I've been feeling a bit stressed about exams lately">Chat About Exam Stress</button>
+            <button class="topic-btn" data-msg="What are some interesting future subjects and career paths?">Explore Future Ideas</button>
+            <button class="topic-btn" data-msg="I sometimes feel unsure of myself around school">Talk About Confidence</button>
+          </div>
+
+          <div id="messages" class="messages"></div>
+
+          <div id="followup-bar" class="followup-bar">
+            <span class="followup-label">Follow up:</span>
+          </div>
+
+          <form id="chat-form" class="input-area">
+            <input
+              id="user-input"
+              type="text"
+              placeholder="Ask any question or share what's on your mind..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" id="send-btn">
+              <span>Send</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      username: "aurabot_saved_username",
+      apiKey: "aurabot_saved_gemini_key",
+      memoryByUser: "aurabot_user_memory_v1",
+      sessionsByUser: "aurabot_sessions_v1"
+    };
+
+    const setupGate = document.getElementById("setup-gate");
+    const workspaceShell = document.getElementById("workspace-shell");
+    const pillStep1 = document.getElementById("pill-step-1");
+    const pillStep2 = document.getElementById("pill-step-2");
+
+    const usernameForm = document.getElementById("username-form");
+    const usernameInput = document.getElementById("username-input");
+
+    const apikeyForm = document.getElementById("apikey-form");
+    const gateApikeyInput = document.getElementById("gate-apikey-input");
+    const backToUsernameBtn = document.getElementById("back-to-username-btn");
+    const skipKeyBtn = document.getElementById("skip-key-btn");
+
+    const newChatBtn = document.getElementById("new-chat-btn");
+    const homeStartBtn = document.getElementById("home-start-btn");
+    const homeGreetingSubtext = document.getElementById("home-greeting-subtext");
+    const sessionListEl = document.getElementById("session-list");
+    const sidebarUserEl = document.getElementById("sidebar-user");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const personalizedTitleEl = document.getElementById("personalized-title");
+    const modeStatusPillEl = document.getElementById("mode-status-pill");
+    const dashboardSubtitleEl = document.getElementById("dashboard-subtitle");
+
+    const homeEmptyState = document.getElementById("home-empty-state");
+    const activeChatArea = document.getElementById("active-chat-area");
+
+    const messagesEl = document.getElementById("messages");
+    const chatForm = document.getElementById("chat-form");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const topicButtons = document.querySelectorAll(".topic-btn");
+    const followupBar = document.getElementById("followup-bar");
+    const confidenceFill = document.getElementById("confidence-fill");
+    const confidenceLabel = document.getElementById("confidence-label");
+
+    const MODEL_FALLBACK_CHAIN = [
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash-lite",
+      "gemini-3.8-flash"
+    ];
+
+    const SYSTEM_INSTRUCTION =
+      "You are AuraBot, a warm, intelligent, and encouraging conversational AI and mentor for school students. " +
+      "When a student asks a knowledge, concept, or general question, give a clear, well-structured, easy-to-understand explanation with helpful examples. " +
+      "When a student shares feelings, stress, or doubts, respond with genuine warmth and encouragement without bossy orders or rigid checklists. " +
+      "Always end with a natural, friendly follow-up question to keep the conversation flowing.";
+
+    function loadUserMemory(username) {
+      if (!username) return { lastTopic: "general", visits: 0 };
+      try {
+        const allMemory = JSON.parse(localStorage.getItem(STORAGE_KEYS.memoryByUser) || "{}");
+        return allMemory[username.toLowerCase()] || { lastTopic: "general", visits: 0 };
+      } catch (_) {
+        return { lastTopic: "general", visits: 0 };
+      }
+    }
+
+    function saveUserMemory(username, patch) {
+      if (!username) return;
+      try {
+        const key = username.toLowerCase();
+        const allMemory = JSON.parse(localStorage.getItem(STORAGE_KEYS.memoryByUser) || "{}");
+        allMemory[key] = {
+          lastTopic: "general",
+          visits: 0,
+          ...(allMemory[key] || {}),
+          ...patch
+        };
+        localStorage.setItem(STORAGE_KEYS.memoryByUser, JSON.stringify(allMemory));
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
+
+    function loadUserSessions(username) {
+      if (!username) return [];
+      try {
+        const allSessions = JSON.parse(localStorage.getItem(STORAGE_KEYS.sessionsByUser) || "{}");
+        const list = allSessions[username.toLowerCase()];
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveUserSessions(username, list) {
+      if (!username) return;
+      try {
+        const allSessions = JSON.parse(localStorage.getItem(STORAGE_KEYS.sessionsByUser) || "{}");
+        allSessions[username.toLowerCase()] = list;
+        localStorage.setItem(STORAGE_KEYS.sessionsByUser, JSON.stringify(allSessions));
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
+
+    let activeUsername = localStorage.getItem(STORAGE_KEYS.username) || "";
+    let geminiApiKey = sessionStorage.getItem(STORAGE_KEYS.apiKey) || "";
+    let confidenceScore = 55;
+    let isBusy = false;
+
+    let sessions = [];
+    let currentSessionId = null;
+
+    const crisisPattern = /\b(suicide|kill myself|end my life|self[- ]?harm|cutting myself|want to die|hurt myself|abuse)\b/i;
+
+    const crisisText =
+      "It sounds like you're carrying something really heavy right now, and your safety matters so much.\n\n" +
+      "Please reach out to a trusted adult, parent, teacher, or your school counselor right away. Free, confidential support is also available:\n" +
+      "• India (Tele-MANAS / Kiran): 14416 or 1800-599-0019\n" +
+      "• US / Canada: Call or text 988\n" +
+      "• UK: Call 111\n" +
+      "• International: https://findahelpline.com/";
+
+    const KNOWLEDGE_TOPICS = [
+      {
+        match: /photosynthesis/i,
+        title: "How Photosynthesis Works",
+        answer:
+          "Photosynthesis is how green plants, algae, and some bacteria convert light energy into chemical energy (glucose/sugar) to fuel their growth.\n\n" +
+          "Here is how the process flows:\n" +
+          "• Ingredients taken in: Plants absorb water (H₂O) through their roots and carbon dioxide (CO₂) from the air through tiny leaf pores called stomata.\n" +
+          "• Capturing sunlight: Inside leaf cells, a green pigment called chlorophyll absorbs energy from sunlight.\n" +
+          "• What gets produced: Using that light energy, the plant rearranges water and carbon dioxide into glucose (food for the plant) and releases oxygen (O₂) back into the air.\n\n" +
+          "In short: Carbon Dioxide + Water + Sunlight → Glucose + Oxygen.",
+        followUp: "Would you like to look at the difference between the light-dependent reactions and the Calvin cycle, or connect this to cellular respiration?"
+      },
+      {
+        match: /\b(gravity|newton|force|motion|velocity|acceleration)\b/i,
+        title: "Gravity & Motion",
+        answer:
+          "Gravity is an invisible attractive force that pulls any two objects with mass toward each other. The larger an object's mass, the stronger its gravitational pull—which is why Earth keeps us grounded and keeps the Moon in orbit.\n\n" +
+          "How it connects to motion:\n" +
+          "• Inertia (Newton's 1st Law): Objects keep doing what they're doing unless an outside force acts on them.\n" +
+          "• Force & Acceleration (F = ma): A stronger push or pull creates greater acceleration, while heavier objects resist changes in motion more.\n" +
+          "• Action & Reaction: Every force has an equal and opposite push back.",
+        followUp: "Are you exploring this for a physics class question, or curious about a specific example like orbits or free fall?"
+      },
+      {
+        match: /\b(atom|molecule|element|periodic|electron|proton|neutron|chemistry)\b/i,
+        title: "Atoms & Building Blocks of Matter",
+        answer:
+          "Everything you can touch, see, or breathe is made of atoms—tiny building blocks so small that millions fit across the width of a single hair.\n\n" +
+          "Inside an atom:\n" +
+          "• Nucleus (Center): Contains positively charged protons and neutral neutrons.\n" +
+          "• Electron Cloud: Negatively charged electrons move rapidly around the nucleus in energy levels (shells).\n" +
+          "• Elements vs. Molecules: An element has only one type of atom (like pure oxygen or gold), while a molecule forms when two or more atoms bond together (like H₂O for water).",
+        followUp: "Would you like to explore how atoms bond together (ionic vs. covalent) or how the periodic table is organized?"
+      },
+      {
+        match: /\b(python|javascript|html|css|coding|programming|algorithm|variable|loop|function)\b/i,
+        title: "Programming & How Code Works",
+        answer:
+          "Programming is simply writing clear, step-by-step instructions that a computer can follow to solve a problem or build an interactive experience.\n\n" +
+          "Four core ideas behind almost every language:\n" +
+          "• Variables: Named containers that store data (like a username, score, or list of messages).\n" +
+          "• Conditionals (if / else): Decisions that let a program take different paths depending on what happens.\n" +
+          "• Loops: Repeating an action automatically without rewriting the same lines over and over.\n" +
+          "• Functions: Reusable blocks of logic you can call whenever you need a specific job done.",
+        followUp: "Which language or project are you working on right now—HTML/JavaScript, Python, or something else?"
+      },
+      {
+        match: /\b(ai|artificial intelligence|machine learning|neural network|llm|language model)\b/i,
+        title: "How AI & Language Models Work",
+        answer:
+          "Artificial Intelligence (AI) refers to computer systems designed to spot patterns, answer questions, and assist with tasks that normally take human reasoning.\n\n" +
+          "How modern language models work:\n" +
+          "• Pattern Learning: During training, the model reads vast amounts of text to learn how words, facts, grammar, and ideas connect.\n" +
+          "• Context Understanding: When you type a prompt, the model looks at your full conversation so far to understand what you're really asking.\n" +
+          "• Response Generation: It predicts the clearest, most helpful sequence of words to answer your question step by step.",
+        followUp: "Are you curious about how neural networks learn, or thinking about building your own AI apps?"
+      },
+      {
+        match: /\b(solar system|planet|star|galaxy|black hole|space|universe|moon)\b/i,
+        title: "Space & The Solar System",
+        answer:
+          "Our Solar System is anchored by the Sun—a medium-sized star whose gravity holds eight planets, dwarf planets, moons, asteroids, and comets in orbit.\n\n" +
+          "A quick tour outward from the Sun:\n" +
+          "• Rocky Inner Planets: Mercury, Venus, Earth, and Mars—smaller worlds with solid surfaces.\n" +
+          "• Gas & Ice Giants: Jupiter and Saturn (huge worlds of hydrogen and helium) followed by Uranus and Neptune (rich in icy compounds like water, ammonia, and methane).\n" +
+          "• Beyond: Our entire Solar System is just one tiny neighborhood inside the Milky Way galaxy, which holds hundreds of billions of stars.",
+        followUp: "Which part of space fascinates you most—planets, stars, black holes, or space exploration?"
+      },
+      {
+        match: /\b(math|algebra|equation|geometry|calculus|fraction|percentage|pythagoras|triangle)\b/i,
+        title: "Math Concepts & Problem Solving",
+        answer:
+          "Math is essentially a language for describing patterns, shapes, and relationships cleanly.\n\n" +
+          "A helpful way to look at almost any math topic:\n" +
+          "• Arithmetic & Percentages: Working with numbers, ratios, and proportions in everyday life.\n" +
+          "• Algebra: Using symbols (like x or y) to represent unknown values and balance equations like a scale.\n" +
+          "• Geometry: Exploring angles, distances, areas, and 3D shapes—such as the Pythagorean theorem (a² + b² = c²) for right triangles.",
+        followUp: "Do you have a specific math topic or problem you'd like to walk through together?"
+      }
+    ];
+
+    const COUNSELING_POOLS = {
+      exams: [
+        "It makes total sense that exams feel weighty when a lot is riding on them. Feeling nervous usually just means you care about doing well—it doesn't mean you aren't capable.\n\nWhich subject feels heaviest right now, and how do you usually feel right before you look at your notes?",
+        "Even when a topic feels blurry at first glance, your mind starts connecting pieces just by spending time around it. You don't have to know every answer right now to be making real progress.\n\nWhat part of your subjects would you like to talk through or unpack together?"
+      ],
+      motivation: [
+        "Low energy happens to everyone, and it doesn't make you lazy or behind. Sometimes when everything feels like a lot at once, our minds naturally pause just to catch their breath.\n\nWhat has your energy felt like lately—more tired, distracted, or just ready for a breather?",
+        "It's completely okay to have days when your spark feels a little quiet. Even noticing how drained you feel is a helpful sign of paying attention to yourself.\n\nWhen you do feel a little spark of curiosity, what kind of topic usually brings it out?"
+      ],
+      future: [
+        "Thinking about the future can feel exciting one minute and a bit overwhelming the next, and that's completely normal. You don't have to lock in your whole life story right now.\n\nAre you more drawn to science and tech, creative arts, helping people, business, or a mix of things?",
+        "Exploring future subjects and career paths is more like discovering what fits you over time than rushing to a final answer. Trying things out and noticing what holds your attention is all part of the journey.\n\nWhat subjects or activities naturally make you lose track of time?"
+      ],
+      confidence: [
+        "I'm really glad you shared that with me. Building confidence is a quiet, steady journey—it's completely normal to have moments where you second-guess yourself.\n\nIn what moments do you feel most like yourself, and when does self-doubt tend to show up?",
+        "You bring a lot more strength and value than your toughest inner thoughts might let on. Feeling unsure doesn't mean you aren't capable—it just means you care.\n\nHow are you feeling right now as we talk this through?"
+      ]
+    };
+
+    function getCurrentSession() {
+      return sessions.find((s) => s.id === currentSessionId) || null;
+    }
+
+    function createWelcomeMessageText() {
+      const name = activeUsername || "Student";
+      const mem = loadUserMemory(activeUsername);
+      if (mem.lastTopic && mem.lastTopic !== "general") {
+        return `Hey ${name}, I'm here to listen. Last time we explored ${mem.lastTopic}—how are you really feeling today?`;
+      }
+      return `Hey ${name}, I'm here to listen. How are you really feeling today?`;
+    }
+
+    function showHomeEmptyState() {
+      currentSessionId = null;
+      homeEmptyState.classList.remove("hidden");
+      activeChatArea.classList.add("hidden");
+      modeStatusPillEl.textContent = geminiApiKey ? "API Ready" : "Standalone Mode";
+
+      const mem = loadUserMemory(activeUsername);
+      if (activeUsername && mem.lastTopic && mem.lastTopic !== "general") {
+        homeGreetingSubtext.innerHTML = `Hope you are doing good, <strong>${activeUsername}</strong>! Last topic: <strong>${mem.lastTopic}</strong>. Click <strong>+ New Conversation</strong> or pick a saved chat on the left.`;
+      } else if (activeUsername) {
+        homeGreetingSubtext.innerHTML = `Hope you are doing good, <strong>${activeUsername}</strong>! Click <strong>+ New Conversation</strong> whenever you'd like to start chatting.`;
+      } else {
+        homeGreetingSubtext.innerHTML = `Hope you are doing good! Click <strong>+ New Conversation</strong> whenever you'd like to start chatting.`;
+      }
+
+      renderSessionList();
+    }
+
+    function showActiveChatArea() {
+      homeEmptyState.classList.add("hidden");
+      activeChatArea.classList.remove("hidden");
+    }
+
+    function createNewChatSession(selectIt = true) {
+      const id = `chat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const newSession = {
+        id,
+        title: "New Conversation",
+        messages: [
+          { text: createWelcomeMessageText(), sender: "bot", isCrisis: false }
+        ],
+        apiHistory: [],
+        lastTopic: "general",
+        followUps: [
+          "Explain how photosynthesis works",
+          "What are some exciting future career paths?",
+          "I've been feeling a bit stressed about exams"
+        ]
+      };
+      sessions.unshift(newSession);
+      saveUserSessions(activeUsername, sessions);
+      if (selectIt) {
+        currentSessionId = id;
+        showActiveChatArea();
+      }
+      renderSessionList();
+      renderCurrentSession();
+      userInput.focus();
+    }
+
+    function renderSessionList() {
+      sessionListEl.innerHTML = "";
+      if (sessions.length === 0) {
+        const hint = document.createElement("div");
+        hint.className = "session-empty-hint";
+        hint.innerHTML = "No saved conversations yet for this username. Click <strong>+ New Conversation</strong> to begin.";
+        sessionListEl.appendChild(hint);
+        return;
+      }
+
+      sessions.forEach((session) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `session-item${session.id === currentSessionId ? " active" : ""}`;
+        btn.textContent = session.title;
+        btn.disabled = isBusy;
+        btn.addEventListener("click", () => {
+          if (isBusy) return;
+          currentSessionId = session.id;
+          showActiveChatArea();
+          renderSessionList();
+          renderCurrentSession();
+          userInput.focus();
+        });
+        sessionListEl.appendChild(btn);
+      });
+    }
+
+    function scrollToBottom() {
+      messagesEl.scrollTo({
+        top: messagesEl.scrollHeight,
+        behavior: "smooth"
+      });
+    }
+
+    function appendMessageNode(text, sender, isCrisis = false) {
+      const div = document.createElement("div");
+      div.className = `message ${sender}${isCrisis ? " crisis" : ""}`;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      scrollToBottom();
+    }
+
+    function renderFollowUpBar(chips) {
+      followupBar.innerHTML = `<span class="followup-label">Follow up:</span>`;
+      chips.forEach((labelText) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "followup-chip";
+        btn.textContent = labelText;
+        btn.disabled = isBusy;
+        btn.addEventListener("click", () => {
+          handleUserSubmission(labelText);
+        });
+        followupBar.appendChild(btn);
+      });
+    }
+
+    function renderCurrentSession() {
+      const session = getCurrentSession();
+      messagesEl.innerHTML = "";
+      if (!session) return;
+
+      session.messages.forEach((m) => {
+        appendMessageNode(m.text, m.sender, m.isCrisis);
+      });
+      renderFollowUpBar(session.followUps);
+    }
+
+    function boostConfidence(delta) {
+      confidenceScore = Math.min(100, Math.max(40, confidenceScore + delta));
+      confidenceFill.style.width = `${confidenceScore}%`;
+      confidenceLabel.textContent = `Confidence: ${confidenceScore}%`;
+    }
+
+    function setControlsDisabled(disabled) {
+      sendBtn.disabled = disabled;
+      newChatBtn.disabled = disabled;
+      topicButtons.forEach((b) => (b.disabled = disabled));
+      followupBar.querySelectorAll(".followup-chip").forEach((c) => (c.disabled = disabled));
+      sessionListEl.querySelectorAll(".session-item").forEach((s) => (s.disabled = disabled));
+    }
+
+    function goToApiKeyPage() {
+      pillStep1.classList.remove("active");
+      pillStep1.classList.add("done");
+      pillStep2.classList.add("active");
+      usernameForm.classList.add("hidden");
+      apikeyForm.classList.remove("hidden");
+      gateApikeyInput.focus();
+    }
+
+    function goToUsernamePage() {
+      pillStep2.classList.remove("active");
+      pillStep1.classList.remove("done");
+      pillStep1.classList.add("active");
+      apikeyForm.classList.add("hidden");
+      usernameForm.classList.remove("hidden");
+      usernameInput.focus();
+    }
+
+    function openWorkspace() {
+      const displayUser = activeUsername || "Student";
+      sessions = loadUserSessions(activeUsername);
+      currentSessionId = null;
+
+      personalizedTitleEl.textContent = `${displayUser}'s AuraBot AI`;
+      sidebarUserEl.textContent = displayUser;
+      modeStatusPillEl.textContent = geminiApiKey ? "API Ready" : "Standalone Mode";
+      dashboardSubtitleEl.textContent = `Conversational AI & Student Mentor for ${displayUser} · Not a replacement for a real counselor or doctor.`;
+
+      setupGate.classList.add("hidden");
+      workspaceShell.classList.remove("hidden");
+
+      // Keep home screen clean with no typing box until + New Conversation or a saved chat is clicked
+      showHomeEmptyState();
+    }
+
+    usernameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = usernameInput.value.trim();
+      if (!user) return;
+
+      activeUsername = user;
+      localStorage.setItem(STORAGE_KEYS.username, activeUsername);
+      const currentMem = loadUserMemory(activeUsername);
+      saveUserMemory(activeUsername, { visits: (currentMem.visits || 0) + 1 });
+      goToApiKeyPage();
+    });
+
+    backToUsernameBtn.addEventListener("click", () => {
+      goToUsernamePage();
+    });
+
+    apikeyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      geminiApiKey = gateApikeyInput.value.trim();
+      if (geminiApiKey) {
+        sessionStorage.setItem(STORAGE_KEYS.apiKey, geminiApiKey);
+      } else {
+        sessionStorage.removeItem(STORAGE_KEYS.apiKey);
+      }
+      openWorkspace();
+    });
+
+    skipKeyBtn.addEventListener("click", () => {
+      geminiApiKey = "";
+      gateApikeyInput.value = "";
+      sessionStorage.removeItem(STORAGE_KEYS.apiKey);
+      openWorkspace();
+    });
+
+    newChatBtn.addEventListener("click", () => {
+      if (isBusy) return;
+      createNewChatSession(true);
+    });
+
+    homeStartBtn.addEventListener("click", () => {
+      if (isBusy) return;
+      createNewChatSession(true);
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.username);
+      sessionStorage.removeItem(STORAGE_KEYS.apiKey);
+      activeUsername = "";
+      geminiApiKey = "";
+      sessions = [];
+      currentSessionId = null;
+      usernameInput.value = "";
+      gateApikeyInput.value = "";
+      workspaceShell.classList.add("hidden");
+      setupGate.classList.remove("hidden");
+      goToUsernamePage();
+    });
+
+    function generateSmartResponse(session, rawText) {
+      const clean = rawText.trim();
+      const namePrefix = activeUsername ? `${activeUsername}, ` : "";
+
+      for (const item of KNOWLEDGE_TOPICS) {
+        if (item.match.test(clean)) {
+          session.lastTopic = item.title;
+          saveUserMemory(activeUsername, { lastTopic: item.title });
+          return `${item.answer}\n\n${item.followUp}`;
+        }
+      }
+
+      if (/(exam|test|grade|marks|study|studying|focus|concentrate|homework|assignment)/i.test(clean)) {
+        session.lastTopic = "Exam Stress & Study";
+        saveUserMemory(activeUsername, { lastTopic: "Exam Stress & Study" });
+        const pool = COUNSELING_POOLS.exams;
+        return `${namePrefix}${pool[session.messages.length % pool.length]}`;
+      }
+
+      if (/(procrastinat|lazy|delay|put off|distract|motivat|tired|sleepy|bored|energy|drained)/i.test(clean)) {
+        session.lastTopic = "Energy & Motivation";
+        saveUserMemory(activeUsername, { lastTopic: "Energy & Motivation" });
+        const pool = COUNSELING_POOLS.motivation;
+        return `${namePrefix}${pool[session.messages.length % pool.length]}`;
+      }
+
+      if (/(career|future|college|subject|stream|choose|interest|job|path|hobby|hobbies)/i.test(clean)) {
+        session.lastTopic = "Future Ideas & Paths";
+        saveUserMemory(activeUsername, { lastTopic: "Future Ideas & Paths" });
+        const pool = COUNSELING_POOLS.future;
+        return `${namePrefix}${pool[session.messages.length % pool.length]}`;
+      }
+
+      if (/(confiden|unsure|doubt|nervous|shy|anxious|friend|bully|lonely|left out|scared|worth)/i.test(clean)) {
+        session.lastTopic = "Confidence";
+        saveUserMemory(activeUsername, { lastTopic: "Confidence" });
+        const pool = COUNSELING_POOLS.confidence;
+        return `${namePrefix}${pool[session.messages.length % pool.length]}`;
+      }
+
+      const isQuestion = /\?$/.test(clean) || /^(what|why|how|when|where|who|explain|tell me|define|compare|difference|can you|could you|ideas)/i.test(clean);
+      if (isQuestion) {
+        const subjectPhrase = clean.replace(/^(what is|what are|why is|why do|how does|how do|explain|tell me about|can you explain|could you explain)\s+/i, "").replace(/\?+$/, "").trim();
+        return (
+          `Great question about "${subjectPhrase || clean}"!\n\n` +
+          `Here is a clear way to look at it:\n` +
+          `• Core Idea: Every concept becomes much easier to grasp when you break it into what it is, why it happens, and how it connects to real life.\n` +
+          `• Key Takeaway: Understanding the "why" behind a topic helps you remember it naturally rather than trying to memorize isolated facts.\n` +
+          `• Connecting the Dots: Linking new ideas to something you already know makes complex subjects feel familiar.\n\n` +
+          `Would you like to dive deeper into a specific angle of "${subjectPhrase || "this topic"}", or look at a concrete example together?`
+        );
+      }
+
+      return (
+        `${namePrefix}I appreciate you sharing that. Looking at "${clean}" from a fresh angle can open up some really interesting thoughts—whether we want to explore the ideas behind it or just talk through how it connects to your day.\n\n` +
+        `What part of this are you most curious to explore next?`
+      );
+    }
+
+    function startThinkingCard() {
+      const card = document.createElement("div");
+      card.className = "research-card";
+      card.innerHTML = `
+        <div class="research-header">
+          <span>Thinking — ${activeUsername || "Student"}'s AuraBot AI</span>
+          <div class="research-spinner"></div>
+        </div>
+        <div class="research-progress-track">
+          <div class="research-progress-fill" id="active-progress" style="width: 35%;"></div>
+        </div>
+        <div class="research-steps">
+          <div class="research-step active"><span class="step-dot"></span><span>Understanding your question & conversation context</span></div>
+          <div class="research-step"><span class="step-dot"></span><span>Organizing clear insights & examples</span></div>
+          <div class="research-step"><span class="step-dot"></span><span>Crafting a friendly response & follow-up</span></div>
+        </div>
+      `;
+      messagesEl.appendChild(card);
+      scrollToBottom();
+
+      const progressEl = card.querySelector("#active-progress");
+      const stepEls = card.querySelectorAll(".research-step");
+
+      const t1 = setTimeout(() => {
+        if (!progressEl) return;
+        progressEl.style.width = "75%";
+        stepEls[0].classList.remove("active");
+        stepEls[0].classList.add("done");
+        stepEls[1].classList.add("active");
+      }, 380);
+
+      return {
+        finish: () => {
+          clearTimeout(t1);
+          progressEl.style.width = "100%";
+          stepEls[1].classList.remove("active");
+          stepEls[1].classList.add("done");
+          stepEls[2].classList.add("active");
+          setTimeout(() => card.remove(), 160);
+        }
+      };
+    }
+
+    async function fetchWithRetryAndFallback(bodyPayload) {
+      let lastErrorStatus = 0;
+
+      for (const modelId of MODEL_FALLBACK_CHAIN) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyPayload)
+          });
+
+          if (res.ok) {
+            return { data: await res.json(), activeModel: modelId };
+          }
+
+          lastErrorStatus = res.status;
+
+          if (res.status === 503 || res.status === 429) {
+            const waitMs = Math.pow(2, attempt) * 700 + Math.floor(Math.random() * 300);
+            await new Promise((r) => setTimeout(r, waitMs));
+          } else {
+            break;
+          }
+        }
+      }
+
+      throw new Error(`API status ${lastErrorStatus}`);
+    }
+
+    async function fetchReply(session, userText) {
+      if (!geminiApiKey) {
+        try {
+          if ("LanguageModel" in self && typeof LanguageModel.availability === "function") {
+            const status = await LanguageModel.availability();
+            if (status === "available") {
+              const lmSession = await LanguageModel.create({
+                systemPrompt: SYSTEM_INSTRUCTION
+              });
+              const aiReply = await lmSession.prompt(userText);
+              if (aiReply && aiReply.trim()) {
+                modeStatusPillEl.textContent = "On-Device AI";
+                return aiReply.trim();
+              }
+            }
+          }
+        } catch (_) {
+          // Fall through to standalone JS responder
+        }
+
+        modeStatusPillEl.textContent = "Standalone Mode";
+        return generateSmartResponse(session, userText);
+      }
+
+      const contentsToSend = [
+        ...session.apiHistory,
+        { role: "user", parts: [{ text: userText }] }
+      ];
+
+      try {
+        const { data, activeModel } = await fetchWithRetryAndFallback({
+          system_instruction: {
+            parts: [{ text: SYSTEM_INSTRUCTION }]
+          },
+          contents: contentsToSend
+        });
+
+        const replyText = data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text || "")
+          .join("")
+          .trim();
+
+        if (!replyText) {
+          modeStatusPillEl.textContent = "Standalone Fallback";
+          return generateSmartResponse(session, userText);
+        }
+
+        modeStatusPillEl.textContent = `Live: ${activeModel}`;
+        session.apiHistory.push({ role: "user", parts: [{ text: userText }] });
+        session.apiHistory.push({ role: "model", parts: [{ text: replyText }] });
+        return replyText;
+      } catch (err) {
+        modeStatusPillEl.textContent = "Busy · Standalone Mode";
+        return generateSmartResponse(session, userText);
+      }
+    }
+
+    function generateFollowUps(latestReply) {
+      if (/photosynthesis|chlorophyll|glucose/i.test(latestReply)) {
+        return [
+          "Compare photosynthesis and respiration",
+          "Why are leaves green?",
+          "Ask another science question"
+        ];
+      }
+      if (/atom|proton|electron|molecule/i.test(latestReply)) {
+        return [
+          "Explain ionic vs covalent bonds",
+          "How does the periodic table work?",
+          "Ask another chemistry question"
+        ];
+      }
+      if (/gravity|newton|inertia|force/i.test(latestReply)) {
+        return [
+          "Give a real-world example of Newton's laws",
+          "How do orbits stay balanced?",
+          "Ask another physics question"
+        ];
+      }
+      if (/exam|test|study|subject|grade/i.test(latestReply)) {
+        return [
+          "Help me understand a tough concept",
+          "How can I feel calmer before a test?",
+          "Let's talk about something else"
+        ];
+      }
+      if (/future|career|interest|curious|path/i.test(latestReply)) {
+        return [
+          "What careers combine tech and creativity?",
+          "How can I explore what fits me?",
+          "Let's chat about confidence"
+        ];
+      }
+      return [
+        "Give me a concrete example of that",
+        "Explain that even more simply",
+        "I have another question"
+      ];
+    }
+
+    function recordMessage(session, text, sender, isCrisis = false) {
+      session.messages.push({ text, sender, isCrisis });
+      if (sender === "user" && session.title === "New Conversation") {
+        session.title = text.length > 28 ? `${text.slice(0, 28)}…` : text;
+      }
+      saveUserSessions(activeUsername, sessions);
+      renderSessionList();
+      if (session.id === currentSessionId) {
+        appendMessageNode(text, sender, isCrisis);
+      }
+    }
+
+    async function handleUserSubmission(text) {
+      const session = getCurrentSession();
+      if (!session || isBusy) return;
+
+      isBusy = true;
+      setControlsDisabled(true);
+
+      recordMessage(session, text, "user", false);
+
+      if (crisisPattern.test(text)) {
+        recordMessage(session, crisisText, "bot", true);
+        isBusy = false;
+        setControlsDisabled(false);
+        return;
+      }
+
+      const thinking = startThinkingCard();
+      try {
+        const reply = await fetchReply(session, text);
+        thinking.finish();
+        setTimeout(() => {
+          const nextChips = generateFollowUps(reply);
+          session.followUps = nextChips;
+          recordMessage(session, reply, "bot", false);
+          boostConfidence(6);
+          isBusy = false;
+          setControlsDisabled(false);
+          renderFollowUpBar(nextChips);
+          userInput.focus();
+        }, 170);
+      } catch (err) {
+        thinking.finish();
+        setTimeout(() => {
+          const fallback = generateSmartResponse(session, text);
+          session.followUps = ["Give me a concrete example", "I have another question"];
+          recordMessage(session, fallback, "bot", false);
+          isBusy = false;
+          setControlsDisabled(false);
+          renderFollowUpBar(session.followUps);
+          userInput.focus();
+        }, 170);
+      }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      userInput.value = "";
+      handleUserSubmission(text);
+    });
+
+    topicButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const msg = btn.getAttribute("data-msg");
+        handleUserSubmission(msg);
+      });
+    });
+
+    if (activeUsername) {
+      usernameInput.value = activeUsername;
+      const savedMem = loadUserMemory(activeUsername);
+      if (savedMem.lastTopic && savedMem.lastTopic !== "general") {
+        modeStatusPillEl.textContent = `Welcome back, ${activeUsername}`;
+      }
+      goToApiKeyPage();
+    }
+  </script>
+</body>
+</html>
