@@ -1669,20 +1669,20 @@
       const isQuestion = /\?$/.test(clean) || /^(what|why|how|when|where|who|explain|tell me|define|compare|difference|can you|could you|ideas)/i.test(clean);
       if (isQuestion) {
         const subjectPhrase = clean.replace(/^(what is|what are|why is|why do|how does|how do|explain|tell me about|can you explain|could you explain)\s+/i, "").replace(/\?+$/, "").trim();
-        return (
-          `Great question about "${subjectPhrase || clean}"!\n\n` +
-          `Here is a clear way to look at it:\n` +
-          `• Core Idea: Every concept becomes much easier to grasp when you break it into what it is, why it happens, and how it connects to real life.\n` +
-          `• Key Takeaway: Understanding the "why" behind a topic helps you remember it naturally rather than trying to memorize isolated facts.\n` +
-          `• Connecting the Dots: Linking new ideas to something you already know makes complex subjects feel familiar.\n\n` +
-          `Would you like to dive deeper into a specific angle of "${subjectPhrase || "this topic"}", or look at a concrete example together?`
-        );
+        const qTemplates = [
+          `Looking into "${subjectPhrase || clean}"—breaking it down into the main idea, how it works in practice, and why it matters makes it much clearer.\n\nWhich part of "${subjectPhrase || "this"}" would you like to unpack first?`,
+          `Let's explore "${subjectPhrase || clean}" step by step. Often the easiest way to make sense of a topic is to start with a real-world example and see how the pieces fit together.\n\nDo you want a quick everyday example or a deeper breakdown?`,
+          `Good angle on "${subjectPhrase || clean}". There are a few different ways to look at this depending on what you need it for right now.\n\nAre you looking for a quick summary or a specific detail?`
+        ];
+        return qTemplates[(session.messages.length + clean.length) % qTemplates.length];
       }
 
-      return (
-        `${namePrefix}I appreciate you sharing that. Looking at "${clean}" from a fresh angle can open up some really interesting thoughts—whether we want to explore the ideas behind it or just talk through how it connects to your day.\n\n` +
-        `What part of this are you most curious to explore next?`
-      );
+      const statementTemplates = [
+        `${namePrefix}hearing you say "${clean}" gives us a solid starting point. We can either explore ideas around this or just talk through how it's affecting you.\n\nWhere would you like to take this next?`,
+        `${namePrefix}that makes sense—"${clean}" can mean a few different things depending on what else is going on right now.\n\nWhat feels most important to focus on at the moment?`,
+        `${namePrefix}thanks for sharing that about "${clean}". Sometimes talking it out a bit helps clarify what's really going on underneath.\n\nWhat's on your mind right after saying that?`
+      ];
+      return statementTemplates[(session.messages.length + clean.length) % statementTemplates.length];
     }
 
     function startThinkingCard() {
